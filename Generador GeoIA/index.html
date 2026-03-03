@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador GeoIA | Educación Secundaria</title>
+    <meta name="description"
+        content="Una aplicación interactiva para comprender las funciones matemáticas en la etapa de ESO.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- MathJS for expression evaluation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="dark-theme">
+    <div id="app" class="app-container">
+        <!-- Glassmorphism Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <header class="sidebar-header">
+                <div class="logo">
+                    <img src="logo.png" alt="Generador GeoIA Logo" id="app-logo"
+                        style="height: 40px; max-width: 100%; object-fit: contain; border-radius: 8px;">
+                    <span>Generador GeoIA</span>
+                </div>
+                <button id="toggle-sidebar" class="icon-btn" title="Contraer/Expandir">
+                    <i data-lucide="chevron-left"></i>
+                </button>
+            </header>
+
+            <div class="scroll-content">
+                <!-- Tipo de Función -->
+                <section class="control-group">
+                    <h3><i data-lucide="function-square"></i> Tipo de Función</h3>
+                    <select id="function-type" class="custom-select">
+                        <option value="constant">Constante (y = k)</option>
+                        <option value="linear">Lineal (y = m·x)</option>
+                        <option value="affine">Afín (y = m·x + n)</option>
+                        <option value="quadratic">Cuadrática (y = a·x² + b·x + c)</option>
+                        <option value="from_points">Desde Puntos (Interpolar)</option>
+                    </select>
+                </section>
+
+                <!-- Interactive Parameters (Sliders and Inputs) -->
+                <section class="control-group" id="parameters-section">
+                    <h3><i data-lucide="sliders"></i> Parámetros</h3>
+                    <div id="sliders-container" class="sliders-list">
+                        <!-- Generado dinámicamente según el tipo -->
+                    </div>
+                    <div class="formula-display" id="formula-display">
+                        y = <span id="current-formula">0</span>
+                    </div>
+                </section>
+
+                <!-- Características Específicas -->
+                <section class="control-group">
+                    <h3><i data-lucide="book-open"></i> Características</h3>
+                    <div class="info-card">
+                        <ul id="characteristics-list">
+                            <!-- Populated by JS -->
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Tabla de Valores -->
+                <section class="control-group">
+                    <h3><i data-lucide="table"></i> Puntos de Usuario</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>X</th>
+                                <th>Y</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="points-table-body">
+                            <!-- Filas dinámicas -->
+                        </tbody>
+                    </table>
+                    <button id="add-point-btn" class="secondary-btn">
+                        <i data-lucide="plus"></i> Añadir Punto
+                    </button>
+                    <button id="generate-from-points-btn" class="ghost-btn" style="margin-top: 10px;">
+                        <i data-lucide="activity"></i> Inferir Función desde Puntos
+                    </button>
+                </section>
+
+            </div>
+
+            <footer class="sidebar-footer" style="flex-direction: column; align-items: stretch; gap: 15px;">
+                <button id="help-btn" class="ghost-btn" style="width: 100%;">
+                    <i data-lucide="help-circle"></i> Tutor GeoIA
+                </button>
+                <div
+                    style="display: flex; align-items: center; justify-content: center; gap: 12px; opacity: 0.9; padding-bottom: 5px;">
+                    <img src="logo.png" alt="CITECMAT"
+                        style="height: 48px; width: auto; max-width: 60px; object-fit: contain;">
+                    <span style="font-size: 0.9rem; font-weight: 500;">Por <strong>CITECMAT</strong></span>
+                </div>
+            </footer>
+        </aside>
+
+        <!-- Main Visualization Area -->
+        <main class="main-canvas-area">
+            <div id="canvas-container">
+                <canvas id="math-canvas"></canvas>
+
+                <div id="graph-tooltip" class="graph-tooltip hidden"></div>
+                <button id="reopen-sidebar" class="icon-btn-round" title="Abrir Panel"
+                    style="position: absolute; top: 20px; left: 20px; display: none;">
+                    <i data-lucide="menu"></i>
+                </button>
+
+                <!-- Floating Controls -->
+                <div class="canvas-controls">
+                    <button id="zoom-in" class="icon-btn-round"><i data-lucide="zoom-in"></i></button>
+                    <button id="zoom-out" class="icon-btn-round"><i data-lucide="zoom-out"></i></button>
+                    <button id="reset-view" class="icon-btn-round"><i data-lucide="maximize"></i></button>
+                </div>
+
+                <!-- AI Explainer (Pedagogic Value) -->
+                <div id="ai-explainer" class="ai-explainer hidden">
+                    <div class="ai-header">
+                        <i data-lucide="sparkles"></i>
+                        <span>Tutoría ESO</span>
+                        <button id="close-ai" class="close-btn">&times;</button>
+                    </div>
+                    <div id="ai-content" class="ai-content">
+                        <!-- AI context here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="math-engine.js"></script>
+    <script src="app.js"></script>
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>
